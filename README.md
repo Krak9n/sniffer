@@ -1,7 +1,7 @@
-Simple HTTP Flask based server and a sniffer in Python.  
+Simple HTTP server and a sniffer written in Python with Flask and scapy.  
   
-### The idea  
-We have three main componenets: client(s), server, and a sniffer.  
+## The idea  
+We have three main components: client(s), server, and a sniffer.  
 
 Server starts and holds a basic HTTP server with a form. Client(s) connect to the server and fill in the form. At the same time sniffer listens to all TCP traffic on the network and filters passed credentials to the HTTP form.
 
@@ -18,28 +18,28 @@ To demonstrate that the credentials get stolen from raw packets and not some sav
   }
 ]
 ```  
-### Usage  
-##### The server part.
+## Usage  
+#### The server part.
 ```py
 $ chmod +x server.py
 $ ./server.py
 ```
 And it now listens on port 8080.  
   
-##### The sniffer part.  
+#### The sniffer part.  
 ```py  
 $ chmod +x sniffer.py  
 # ./sniffer.py  
 ```  
 This will make the script listen on the same port as the server and read incoming and outgoing TCP packets.  
   
-### WebUI  
+## WebUI  
 Server listens on all available interfaces for communication. However, it is recommended for clients to use Wi-Fi interface to send packets to the server. And to properly utilize dumped json files server should use the loopback interface.    
   
 Therefore, for clients the main form is found on *http://lan-ip:8080* and for the server it is *http://127.0.0.1:8080*.  
 There is also a page for visualization that can be found under */visualizer*.   
   
-### Recommended configuration 
+## Recommended configuration 
 The best way to show off the process is to start both the sniffer and the server, and open locally visualizer while also preserving the terminal logs and requests. 
   
 Guests should be handed the form and they could see how their requests get stolen and visualized.  
