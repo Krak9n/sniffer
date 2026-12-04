@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Captured Credentials</title>
+	<link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+	<main>
+      <h1>Captured credentials</h1>
+      <p class="subtitle">Live feed from the sniffer, refreshes every 2 seconds.</p>
+	  
+      <h2>Captures over time</h2>
+      <svg id="chart" viewBox="0 0 500 160" width="100%" height="160"></svg>
+	  
+      <h2>Log</h2>
+	  <table id="table">
+		<thead>
+		  <tr><th>Time</th><th>Name</th><th>Password</th><th>Source</th><th>Destination</th></tr>
+		</thead>
+		<tbody></tbody>
+	  </table>
+	  
+      <a class="back-link" href="/">&larr; Back to form</a>
+	</main>
+	
+	<script>
+      const NS = "http://www.w3.org/2000/svg";
+      let lastCount = 0;
+	  
+      function addText(svg, x, y, text, cls) {
+		  const t = document.createElementNS(NS, "text");
+		  t.setAttribute("x", x);
+		  t.setAttribute("y", y);
+		  t.setAttribute("text-anchor", "middle");
+		  t.setAttribute("font-size", "10");
+		  t.setAttribute("class", cls);
+		  t.textContent = text;
+		  svg.appendChild(t);
+      }
+	  
+      function drawChart(items) {
+		  const svg = document.getElementById("chart");
+		  svg.innerHTML = "";
+		  
+		  const perMinute = {};
+		  items.forEach(i => {
+			  const bucket = i.captured_at.slice(0, 16); // YYYY-MM-DDTHH:MM
+			  perMinute[bucket] = (perMinute[bucket] || 0) + 1;
+		  });
+		  const buckets = Object.keys(perMinute).sort();
+		  const max = Math.max(1, ...Object.values(perMinute));
+		  
+		  // sort by receive time
+		  buckets.forEach((bucket, idx) => {
+			  const h = (perMinute[bucket] / max) * 110;
+			  const x = 10 + idx * 60;
+			  const rect = document.createElementNS(NS, "rect");
+			  rect.setAttribute("x", x);
+			  rect.setAttribute("y", 130 - h);
+			  rect.setAttribute("width", 40);
+			  rect.setAttribute("height", h);
+			  rect.setAttribute("class", "bar alert");
+			  svg.appendChild(rect);
+			  addText(svg, x + 20, 125 - h, perMinute[bucket], "value");
+			  addText(svg, x + 20, 148, bucket.slice(11), "label");
+		  });
+      }
+	  
+      function fillTable(items) {
+		  const tbody = document.querySelector("#table tbody");
+		  tbody.innerHTML = "";
+		  items.forEach(i => {
+			  const tr = document.createElement("tr");
+			  [i.captured_at, i.name, i.password, i.src, i.dst].forEach(v => {
+				  const td = document.createElement("td");
+				  td.textContent = v;   // textContent avoids HTML injection
+				  tr.appendChild(td);
+			  });
+			  tbody.appendChild(tr);
+		  });
+      }
+	  
+      function refresh() {
+		  fetch("/api/captured")
+			  .then(r => r.json())
+			  .then(items => {
+				  if (items.length !== lastCount) {
+					  drawChart(items);
+					  fillTable(items);
+					  lastCount = items.length;
+				  }
+			  })
+			  .catch(() => {});
+      }
+	  
+      refresh();
+      setInterval(refresh, 2000);
+	</script>
+	<footer class="site-footer">
+      <p>Made by <b>eto</b> for Istituto Tecnico <b>"Carlo Alberto Dalla Chiesa"</b></p>
+	</footer>
+  </body>
+</html>

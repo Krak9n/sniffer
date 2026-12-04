@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register</title>
+  <meta name="viewport" content="width=device.width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+	<h1>Register</h1>
+	<p class="subtitle">Name and password only.</p>
+
+	<form action="/submit" method="post">
+		<label>Name
+		<input type="text" name="name" required autocomplete="off">
+		</label>
+		<label>Password
+		<input type="password" name="password" required autocomplete="off">
+		</label>
+		<button type="submit">Send</button>
+	</form>
+
+	<a class="back-link" href="/visualizer">View captured data &rarr;</a>
+  </main>
+  <footer class="site-footer">
+    <p>Made by <b>eto</b> for Istituto Tecnico <b>"Carlo Alberto Dalla Chiesa"</b></p>
+  </footer>
+</body>
+</html>
