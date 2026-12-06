@@ -31,7 +31,7 @@ And it now listens on port 8080.
 $ chmod +x sniffer.py  
 # ./sniffer.py  
 ```  
-This will make the script listen on the same port as the server and read incoming and outgoing TCP packets.  
+This will make the script listen on the same port as the server and read incoming and outgoing TCP packets on both loopback and wifi interfaces.  
   
 ## WebUI  
 Server listens on all available interfaces for communication. However, it is recommended for clients to use Wi-Fi interface to send packets to the server. And to properly utilize dumped json files server should use the loopback interface.    
