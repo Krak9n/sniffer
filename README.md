@@ -19,15 +19,20 @@ To demonstrate that the credentials get stolen from raw packets and not some sav
 ]
 ```  
 ## Usage  
+#### General
+```bash
+$ pip install -r requirements.txt
+```
+
 #### The server part.
-```py
+```bash
 $ chmod +x server.py
 $ ./server.py
 ```
 And it now listens on port 8080.  
   
 #### The sniffer part.  
-```py  
+```bash
 $ chmod +x sniffer.py  
 # ./sniffer.py  
 ```  
