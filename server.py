@@ -1,21 +1,19 @@
-#!/home/qn1/env/bin/python3
+#!/home/qn1/env/bin/python
+
 #/usr/bin/env python3
 import hashlib
 import json
 import mimetypes
 import os
-import threading
 from datetime import datetime
 from pathlib import Path
 
 from flask import Flask, Response, abort, jsonify, request
 
-HOST = "0.0.0.0"
-HTTP_PORT = 8080
-HTTPS_PORT = 8443
+HOST, PORT = "0.0.0.0", 8080
 
 BASE_DIR = Path(__file__).parent
-PAGES_DIR = BASE_DIR / "pages" 
+PAGES_DIR = BASE_DIR / "pages"
 DATA_FILE = BASE_DIR / "data" / "users.json"       # registered
 CAPTURED_FILE = BASE_DIR / "data" / "captured.json"  # captured traffic
 
@@ -23,8 +21,23 @@ STATIC_EXTENSIONS = {".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".i
 
 app = Flask(__name__)
 
-# save also mac addresses
-def save_user(name, password):
+
+def get_mac_for_ip(ip):
+    try:
+        with open("/proc/net/arp") as f:
+            next(f)  # header line
+            for line in f:
+                fields = line.split()
+                if len(fields) >= 4 and fields[0] == ip:
+                    mac = fields[3]
+                    if mac != "00:00:00:00:00:00":
+                        return mac
+    except FileNotFoundError:
+        pass
+    return "unknown"
+
+
+def save_user(name, password, mac):
     users = json.loads(DATA_FILE.read_text()) if DATA_FILE.exists() else []
     salt = os.urandom(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 200_000)
@@ -32,6 +45,7 @@ def save_user(name, password):
         "name": name,
         "salt": salt.hex(),
         "hash": digest.hex(),   # only the hash of the password is ever stored
+        "mac": mac,
         "created_at": datetime.now().isoformat(timespec="seconds"),
     })
     DATA_FILE.parent.mkdir(exist_ok=True)
@@ -69,7 +83,7 @@ def api_captured():
 @app.route("/api/users")
 def api_users():
     users = json.loads(DATA_FILE.read_text()) if DATA_FILE.exists() else []
-    safe = [{"name": u["name"], "created_at": u["created_at"]} for u in users]
+    safe = [{"name": u["name"], "mac": u.get("mac", "unknown"), "created_at": u["created_at"]} for u in users]
     return jsonify(safe)
 
 
@@ -82,7 +96,8 @@ def submit():
     if not name or not password:
         return serve_page("error.html", 400)
 
-    save_user(name, password)
+    mac = get_mac_for_ip(request.remote_addr)
+    save_user(name, password, mac)
     return serve_page("success.html")
 
 
@@ -97,16 +112,6 @@ def page(name):
     return serve_page(filename)
 
 
-def run_http():
-    print(f"HTTP server on http://{HOST}:{HTTP_PORT}, serving pages from {PAGES_DIR}")
-    app.run(host=HOST, port=HTTP_PORT, use_reloader=False)
-
-
-def run_https():
-    print(f"HTTPS server on https://{HOST}:{HTTPS_PORT} (self-signed, on-the-fly certificate)")
-    app.run(host=HOST, port=HTTPS_PORT, ssl_context="adhoc", use_reloader=False)
-
-
 if __name__ == "__main__":
-    threading.Thread(target=run_https, daemon=True).start()
-    run_http()
+    print(f"HTTP server on http://{HOST}:{PORT}, serving pages from {PAGES_DIR}")
+    app.run(host=HOST, port=PORT)

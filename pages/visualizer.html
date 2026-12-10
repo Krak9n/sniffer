@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
   <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Captured Credentials</title>
+	<title>Credenziali catturate</title>
 	<link rel="stylesheet" href="/style.css">
   </head>
   <body>
 	<main>
-      <h1>Captured credentials</h1>
-      <p class="subtitle">Live feed from the sniffer, refreshes every 2 seconds.</p>
+      <h1>Credenziali catturate</h1>
+      <p class="subtitle">Flusso in diretta dallo sniffer, si aggiorna ogni 2 secondi.</p>
 	  
-      <h2>Captures over time</h2>
+      <h2>Catture nel tempo</h2>
       <svg id="chart" viewBox="0 0 500 160" width="100%" height="160"></svg>
 	  
-      <h2>Log</h2>
+      <h2>Registro</h2>
 	  <table id="table">
 		<thead>
-		  <tr><th>Time</th><th>Name</th><th>Password</th><th>Source</th><th>Destination</th></tr>
+		  <tr><th>Orario</th><th>Nome</th><th>Password</th><th>Origine</th><th>Destinazione</th><th>MAC</th></tr>
 		</thead>
 		<tbody></tbody>
 	  </table>
 	  
-      <a class="back-link" href="/">&larr; Back to form</a>
+      <a class="back-link" href="/">&larr; Torna al modulo</a>
 	</main>
 	
 	<script>
@@ -73,7 +73,7 @@
 		  tbody.innerHTML = "";
 		  items.forEach(i => {
 			  const tr = document.createElement("tr");
-			  [i.captured_at, i.name, i.password, i.src, i.dst].forEach(v => {
+			  [i.captured_at, i.name, i.password, i.src, i.dst, i.mac || "sconosciuto"].forEach(v => {
 				  const td = document.createElement("td");
 				  td.textContent = v;   // textContent avoids HTML injection
 				  tr.appendChild(td);

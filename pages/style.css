@@ -32,9 +32,11 @@ body {
 }
 
 main {
-	display: flex;    
+	display: flex;
 	flex-direction: column;
-	width: 900px;
+	width: 100%;
+	min-width: 0;        /* fixed: was missing, which let the table force the whole page wider than the screen */
+	max-width: 900px;    /* fixed: was a fixed "width: 900px", which never shrank on phones or grew on desktop */
 	margin: 0 auto;
 	padding: 48px 24px;
 	flex: 1 0 auto;
@@ -63,7 +65,7 @@ form {
 	border: 1px solid var(--bg3);
 	padding: 24px;
 	margin-top: 1.5rem;
-	max-width: 900px;
+	max-width: 480px;    /* fixed: was 900px, same width as the whole page - too big */
 	width: 100%;
 	margin-left: auto;
 	margin-right: auto;
@@ -154,31 +156,6 @@ svg .value { fill: var(--fg0); font-family: inherit; }
 	font-size: 0.8rem;
 }
 .site-footer p { color: var(--gray); margin: 0; }
-
-.protocol-toggle {
-	border: 1px solid var(--bg3);
-	margin-bottom: 20px;
-}
-.protocol-toggle legend {
-	padding: 0 6px;
-	color: var(--yellow);
-	font-size: 0.85rem;
-}
-.protocol-option {
-	display: flex;
-	align-items: baseline;
-	gap: 8px;
-	margin-bottom: 8px;
-	color: var(--fg1);
-	cursor: pointer;
-}
-.protocol-option:last-child { margin-bottom: 0; }
-.protocol-option input { width: auto; display: inline; margin: 0; }
-.protocol-hint {
-	color: var(--gray);
-	font-size: 0.78rem;
-}
-.protocol-option:has(input:checked) .protocol-hint { color: var(--aqua); }
 
 @media (min-width: 1000px) {
 	main { max-width: 1400px; }

@@ -1,63 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
   <meta charset="utf-8">
-  <title>Register</title>
+  <title>Registrati</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <main>
-    <h1>Register</h1>
-    <p class="subtitle">Name and password only.</p>
+    <h1>Registrati</h1>
+    <p class="subtitle">Solo nome e password.</p>
 
-    <form id="register-form" action="/submit" method="post">
-      <fieldset class="protocol-toggle">
-        <legend>Connection</legend>
-        <label class="protocol-option">
-          <input type="radio" name="protocol" value="http" checked>
-          HTTP <span class="protocol-hint">plaintext - visible to sniffers</span>
-        </label>
-        <label class="protocol-option">
-          <input type="radio" name="protocol" value="https">
-          HTTPS <span class="protocol-hint">encrypted - self-signed cert</span>
-        </label>
-      </fieldset>
-
-      <label>Name
+    <form action="/submit" method="post">
+      <label>Nome
         <input type="text" name="name" required autocomplete="off">
       </label>
       <label>Password
         <input type="password" name="password" required autocomplete="off">
       </label>
-      <button type="submit">Send</button>
+      <button type="submit">Invia</button>
     </form>
 
-    <a class="back-link" href="/visualizer">View captured data &rarr;</a>
+    <a class="back-link" href="/visualizer">Visualizza i dati catturati &rarr;</a>
   </main>
   <footer class="site-footer">
     <p>Made by <b>eto</b> for Istituto Tecnico <b>"Carlo Alberto Dalla Chiesa"</b></p>
   </footer>
-
-  <script>
-	// place later in a separate file
-    const form = document.getElementById("register-form");
-    const HTTP_PORT = 8080;
-    const HTTPS_PORT = 8443;
-
-    function applyProtocol(protocol) {
-      const host = window.location.hostname;
-      form.action = protocol === "https"
-        ? `https://${host}:${HTTPS_PORT}/submit`
-        : `http://${host}:${HTTP_PORT}/submit`;
-    }
-
-    document.querySelectorAll('input[name="protocol"]').forEach(radio => {
-      radio.addEventListener("change", () => applyProtocol(radio.value));
-    });
-
-    // set the correct action immediately, matching whichever radio starts checked
-    applyProtocol(document.querySelector('input[name="protocol"]:checked').value);
-  </script>
 </body>
 </html>
